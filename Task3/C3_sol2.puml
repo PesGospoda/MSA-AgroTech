@@ -1,0 +1,24 @@
+@startuml C3_solution_2
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container(api_gateway, "API Gateway", "Java/Spring Cloud Gateway", "OAuth 2.0, маршрутизация")
+Container(kafka, "Apache Kafka", "Event Streaming", "Топики: metrics, alerts, health")
+Container(stream_processor, "Stream Processor", "Kafka Streams", "Обработка потоков в реальном времени")
+Container(alert_manager, "Alert Manager", "Node.js", "Push/SMS уведомления")
+Container(analytics_engine, "Analytics Engine", "Python + Pandas", "Расчёт метрик")
+ContainerDb(timescale, "TimescaleDB", "Хранит временные ряды")
+
+Component(kafka_producer, "Kafka Producer", "Go + Confluent‑Kafka", "Отправка метрик с edge‑агентов")
+Component(stream_topology, "Stream Topology", "Kafka Streams DSL", "Фильтрация и агрегация событий")
+Component(alert_engine, "Alert Engine", "Node.js + Redis", "Реактивные правила")
+Component(tsdb_writer, "TSDB Writer", "Python + Psycopg2", "Запись в TimescaleDB")
+Component(dashboard_service, "Dashboard Service", "React + WebSocket", "Визуализация метрик")
+
+Rel(kafka_producer, kafka, "Produce", "Топик 'metrics'")
+Rel(stream_processor, kafka, "Consume/Produce", "Топики 'alerts', 'health'")
+Rel(stream_topology, alert_engine, "Internal API", "События для оповещений")
+Rel(alert_engine, alert_manager, "REST", "Отправка уведомлений")
+Rel(tsdb_writer, timescale, "Write", "Временные ряды метрик")
+Rel(dashboard_service, timescale, "Read", "Данные для дашборда")
+
+@enduml

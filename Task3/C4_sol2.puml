@@ -1,0 +1,37 @@
+@startuml C4_solution_2
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+class KafkaProducer {
+  + void sendMetric(Metric metric)
+  - Properties config
+}
+
+class StreamTopology {
+  + KStream<String, Metric> filterCriticalEvents()
+  + KTable<String, AggregatedMetric> aggregateMetrics()
+}
+
+class AlertEngine {
+  + void evaluateRules(AlertEvent event)
+  - boolean isRuleMatched(Rule rule, AlertEvent event)
+}
+
+class TSDBWriter {
+  + void writeToTimescale(Metric metric)
+  - Connection connection
+}
+
+class DashboardService {
+  + void updateDashboard(Metric metric)
+  - WebSocketSession session
+}
+
+KafkaProducer --> StreamTopology : публикует в топик
+StreamTopology --> AlertEngine : отправляет алерты
+TSDBWriter --> TimescaleDB : JDBC
+DashboardService --> TSDBWriter : запрашивает данные
+
+@enduml

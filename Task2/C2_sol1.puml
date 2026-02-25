@@ -1,0 +1,36 @@
+
+@startuml C2_solution_1
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(operator, "Оператор", "Реагирует на оповещения")
+Person(analyst, "Аналитик", "Анализирует отчёты")
+
+System_Boundary(central, "Центральный сервер") {
+  System(api_gateway, "API Gateway", "OAuth 2.0, маршрутизация")
+  System(data_aggregator, "Data Aggregator", "Синхронизация edge‑агентов")
+  System(alert_manager, "Alert Manager", "Push/SMS уведомления")
+  System(analytics_engine, "Analytics Engine", "Расчёт метрик")
+  SystemDb(postgresql, "PostgreSQL", "Хранит исторические данные")
+  SystemQueue(rabbitmq, "RabbitMQ", "Очередь сообщений")
+}
+
+System_Boundary(farm, "Ферма (Edge)") {
+  System(edge_agent, "Edge Agent", "Локальная обработка")
+  System(video_analyzer, "Video Analyzer", "Детекция аномалий")
+  System(device_controller, "Device Controller", "Управление кормушками")
+  SystemDb(sqlite, "SQLite", "Локальное хранение")
+}
+
+Rel(operator, api_gateway, "HTTPS", "REST API")
+Rel(analyst, api_gateway, "HTTPS", "REST API")
+Rel(edge_agent, video_analyzer, "gRPC", "Анализ видео")
+Rel(edge_agent, device_controller, "Modbus/MQTT", "Управление устройствами")
+Rel(video_analyzer, rabbitmq, "Pub/Sub", "События аномалий")
+Rel(device_controller, rabbitmq, "Pub/Sub", "Метрики устройств")
+Rel(rabbitmq, data_aggregator, "Consume", "ETL‑процессы")
+Rel(data_aggregator, postgresql, "JDBC", "Хранение данных")
+Rel(data_aggregator, alert_manager, "REST", "Оповещения")
+Rel(alert_manager, operator, "Push/SMS", "Уведомления")
+Rel(analytics_engine, postgresql, "Read", "Аналитика")
+
+@enduml

@@ -1,0 +1,17 @@
+@startuml C2_billing_system
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container(billing_service, "Billing Service", "Python/Django", "Расчёт стоимости, управление подписками")
+Container(payment_gateway, "Payment Gateway", "Node.js", "Интеграция с Яндекс Кассой, Тинькофф")
+ContainerDb(billing_db, "Billing DB", "PostgreSQL", "История платежей, тарифы")
+
+Component(metric_collector, "Metric Collector", "Python", "Сбор метрик использования")
+Component(tariff_engine, "Tariff Engine", "Python", "Логика расчёта стоимости")
+Component(payment_adapter, "Payment Adapter", "Node.js", "API платёжных систем")
+
+Rel(billing_service, metric_collector, "Запрашивает", "Метрики использования")
+Rel(billing_service, tariff_engine, "Вызывает", "Расчёт тарифа")
+Rel(payment_gateway, payment_adapter, "Интегрируется", "Платёжные API")
+Rel(billing_service, billing_db, "Хранит/читает", "Данные биллинга")
+
+@enduml

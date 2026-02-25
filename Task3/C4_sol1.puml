@@ -1,0 +1,42 @@
+@startuml C4_solution_1
+skinparam class {
+  BackgroundColor White
+  BorderColor Black
+}
+
+class AuthController {
+  + String authenticate(String username, String password)
+  - JwtService jwtService
+  - UserRepository userRepository
+}
+
+class JwtService {
+  + String generateToken(User user)
+  + boolean validateToken(String token)
+}
+
+class UserRepository {
+  + Optional<User> findByUsername(String username)
+  + void save(User user)
+}
+
+class MetricGrpcService {
+  + void receiveMetrics(MetricRequest request, StreamObserver<MetricResponse> responseObserver)
+}
+
+class AlertProcessor {
+  + processAlert(AlertEvent event)
+  - sendNotification(Alert alert)
+}
+
+class ReportService {
+  + byte[] generatePdfReport(ReportData data)
+  + String generateCsvReport(ReportData data)
+}
+
+AuthController --> JwtService : использует
+AuthController --> UserRepository : использует
+MetricGrpcService --> AlertProcessor : отправляет события
+ReportService --> UserRepository : читает данные для отчётов
+
+@enduml

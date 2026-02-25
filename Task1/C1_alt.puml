@@ -1,0 +1,25 @@
+@startuml C1_alt
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(operator, "Оператор", "Проверяет отчёты раз в день")
+Person(analyst, "Аналитик", "Анализирует агрегированные данные")
+
+System_Boundary(central, "Центральный сервер") {
+  System(api, "API Gateway", "REST для отчётов")
+  System(db, "PostgreSQL", "Агрегированные дcанные")
+}
+
+System_Boundary(farm, "Ферма (Edge)") {
+  System(edge_agent, "Edge‑агент", "Полная локальная аналитика")
+  System(cameras, "Камеры", "ONVIF, ночное видение")
+  System(feeders, "Кормушки/поилки", "Modbus/MQTT")
+  System(local_db, "SQLite", "Полное локальное хранение")
+  System(local_alerts, "Локальные оповещения", "SMS на GSM‑модуль")
+}
+
+Rel(operator, edge_agent, "Проверяет локальные оповещения", "Локальная сеть")
+Rel(analyst, api, "Запрашивает отчёты", "HTTPS")
+Rel(edge_agent, cameras, "Получает видео", "ONVIF")
+Rel(edge_agent, feeders, "Управляет", "")
+
+@enduml
