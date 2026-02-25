@@ -1,0 +1,26 @@
+@startuml C3_solution_1
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container(api_gateway, "API Gateway", "Java/Spring Cloud Gateway. Маршрутизация, аутентификация")
+Container(data_aggregator, "Data Aggregator", "Go. Синхронизация edge‑агентов, ETL")
+Container(alert_manager, "Alert Manager", "Node.js. Push/SMS уведомления")
+Container(analytics_engine, "Analytics Engine", "Python + Pandas. Расчёт метрик")
+ContainerDb(postgresql, "PostgreSQL", "Хранит исторические данные")
+ContainerQueue(rabbitmq, "RabbitMQ", "Очередь сообщений")
+
+Component(auth_service, "Auth Service", "Spring Security. OAuth 2.0, JWT")
+Component(user_management, "User Management", "Spring Data JPA. Ролевая модель (оператор, ветеринар)")
+Component(metric_collector, "Metric Collector", "Go + gRPC. Приём метрик от edge‑агентов")
+Component(alert_rules, "Alert Rules Engine", "Node.js + Redis. Логика оповещений")
+Component(report_generator, "Report Generator", "Python + Jinja2. PDF/CSV отчёты")
+
+Rel(api_gateway, auth_service, "REST", "Аутентификация запросов")
+Rel(api_gateway, user_management, "REST", "Управление пользователями")
+Rel(data_aggregator, metric_collector, "gRPC", "Приём данных")
+Rel(metric_collector, rabbitmq, "Pub/Sub", "Буферизация метрик")
+Rel(rabbitmq, alert_manager, "Consume", "События аномалий")
+Rel(alert_manager, alert_rules, "Internal API", "Проверка правил")
+Rel(analytics_engine, postgresql, "JDBC", "Хранение отчётов")
+Rel(report_generator, postgresql, "Read", "Генерация отчётов")
+
+@enduml

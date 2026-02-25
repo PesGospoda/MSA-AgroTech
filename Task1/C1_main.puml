@@ -1,0 +1,29 @@
+@startuml C1_main
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(operator, "Оператор", "Реагирует на оповещения")
+Person(analyst, "Аналитик", "Анализирует метрики")
+
+System_Boundary(central, "Центральный сервер") {
+  System(api, "API Gateway", "REST/WebSocket для внешних систем")
+  System(db, "PostgreSQL", "Хранит исторические данные")
+  System(alerts, "Модуль оповещений", "Отправляет Push/SMS")
+}
+
+System_Boundary(farm, "Ферма (Edge)") {
+  System(edge_agent, "Edge‑агент", "Обработка видео, управление кормушками")
+  System(cameras, "Камеры", "ONVIF, ночное видение")
+  System(feeders, "Кормушки/поилки", "Modbus/MQTT")
+  System(local_db, "SQLite", "Локальное хранение данных")
+}
+
+Rel(operator, api, "Использует", "HTTPS")
+Rel(analyst, api, "Запрашивает метрики", "HTTPS")
+Rel(edge_agent, cameras, "Получает видео", "ONVIF")
+Rel(edge_agent, feeders, "Управляет", "Modbus/MQTT")
+Rel(edge_agent, local_db, "Сохраняет данные", "Локальный доступ")
+Rel(edge_agent, api, "Синхронизирует данные", "MQTT/HTTPS, задержка ≤ 10 мин")
+Rel(api, alerts, "Передаёт алерт", "Внутренний API")
+Rel(alerts, operator, "Оповещение", "Push → SMS")
+
+@enduml

@@ -1,0 +1,20 @@
+@startuml C1_saas_platform
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+Person(client_user, "Пользователь клиента", "Оператор, ветеринар")
+Person(saas_admin, "SaaS Администратор", "Управление подписками, мониторинг")
+
+System_Boundary(saas_platform, "AgroMonitor SaaS") {
+  Container(api_gateway, "API Gateway", "Spring Cloud Gateway", "Аутентификация, маршрутизация")
+  Container(kafka_cluster, "Kafka Cluster", "Apache Kafka", "Шина событий")
+  Container(analytics_engine, "Analytics Engine", "Python + Pandas", "Расчёт метрик")
+  Container(billing_service, "Billing Service", "Django", "Управление подписками")
+  ContainerDb(tenant_dbs, "Tenant Databases", "PostgreSQL", "Изолированные БД клиентов")
+}
+
+Rel(client_user, api_gateway, "REST/WebSocket", "Отправка данных, получение оповещений")
+Rel(saas_admin, billing_service, "Web UI", "Управление тарифами")
+Rel(api_gateway, kafka_cluster, "Pub/Sub", "Потоки данных")
+Rel(analytics_engine, tenant_dbs, "JDBC", "Хранение метрик")
+Rel(billing_service, tenant_dbs, "JDBC", "Данные биллинга")
+
+@enduml

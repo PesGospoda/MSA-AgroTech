@@ -1,0 +1,43 @@
+@startuml C2_integration_example
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+System(agroholding_erp, "ERP Агрохолдинга", "SAP/1C", "Учёт животных, кормов, персонала")
+System(sensor_network, "Сеть датчиков", "IoT", "Температура, влажность, активность, GPS‑трекинг")
+System(external_weather_api, "Weather API", "Сторонний сервис", "Прогноз погоды, метеоусловия")
+
+System_Boundary(saas_platform, "AgroMonitor SaaS") {
+  Container(api_gateway, "API Gateway", "Spring Cloud Gateway", "OAuth 2.0, JWT, Rate Limiting")
+  Container(kafka_cluster, "Kafka Cluster", "Apache Kafka", "Топики: metrics, alerts, commands")
+  Container(alert_manager, "Alert Manager", "Node.js", "Push/SMS уведомления, эскалация")
+  Container(analytics_engine, "Analytics Engine", "Python + Pandas", "Расчёт метрик, ML‑модели")
+  ContainerDb(client_db, "Client Database", "PostgreSQL + TimescaleDB", "Изолированная БД клиента")
+  Container(dashboard_service, "Dashboard Service", "React + WebSocket", "Визуализация метрик")
+  Container(billing_service, "Billing Service", "Django", "Управление подписками, тарификация")
+}
+
+' Связи между внешними системами и SaaS
+Rel(sensor_network, api_gateway, "HTTPS/MQTT", "Отправка данных с датчиков")
+Rel(agroholding_erp, api_gateway, "REST API", "Синхронизация справочников животных")
+Rel(external_weather_api, analytics_engine, "HTTP", "Получение метеоданных для корреляции")
+
+' Внутренние связи в SaaS
+Rel(api_gateway, kafka_cluster, "Produce", "Метрики в топик 'metrics'")
+Rel(kafka_cluster, analytics_engine, "Consume", "Обработка потоков метрик")
+Rel(analytics_engine, client_db, "Write", "Сохранение агрегированных метрик")
+Rel(analytics_engine, alert_manager, "Internal API", "События для оповещений")
+Rel(alert_manager, client_db, "Write", "История оповещений")
+Rel(dashboard_service, client_db, "Read", "Данные для графиков")
+Rel(dashboard_service, kafka_cluster, "Subscribe", "WebSocket‑стриминг метрик")
+Rel(billing_service, client_db, "Read/Write", "Метрики использования для биллинга")
+
+' Доступ пользователей
+Person(farm_operator, "Оператор фермы", "Мониторинг в реальном времени")
+Person(veterinarian, "Ветеринар", "Анализ здоровья животных")
+Person(it_admin, "IT‑администратор агрохолдинга", "Управление интеграцией")
+
+Rel(farm_operator, dashboard_service, "Web Browser", "Просмотр дашбордов")
+Rel(veterinarian, dashboard_service, "Web Browser", "Анализ трендов здоровья")
+Rel(it_admin, api_gateway, "Dev Portal", "Настройка API‑интеграций")
+Rel(it_admin, billing_service, "Web UI", "Управление тарифным планом")
+
+@enduml
